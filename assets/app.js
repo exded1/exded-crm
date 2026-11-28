@@ -4814,7 +4814,8 @@ window.CrmSupabaseStore = (() => {
     c.vip = Boolean(c.vip);
     if (!Array.isArray(c.contacts)) c.contacts = [];
     if (!Array.isArray(c.log)) c.log = [];
-    c.contacts = c.contacts.filter(Boolean).map((ct) => ({ id: ct.id || uid(), name: '', role: '', phone: '', email: '', dm: false, main: false, channels: [], ...ct, channels: Array.isArray(ct.channels) ? ct.channels : [], mess: normalizeMess(ct.mess, ct.channels) }));
+    // ⭐28.11.2026 (защита): dm и main только да/нет — они попадают в разметку без esc (aria-pressed)
+    c.contacts = c.contacts.filter(Boolean).map((ct) => ({ id: ct.id || uid(), name: '', role: '', phone: '', email: '', dm: false, main: false, channels: [], ...ct, dm: Boolean(ct.dm), main: Boolean(ct.main), channels: Array.isArray(ct.channels) ? ct.channels : [], mess: normalizeMess(ct.mess, ct.channels) }));
     c.log = c.log.filter((e) => e && e.text !== undefined).map((e) => ({ id: e.id || uid(), at: e.at || c.created_at || nowIso(), text: String(e.text) }));
     // Заказы магазина: только строка для глаз, хозяин заказов — WooCommerce
     if (!Array.isArray(c.orders)) c.orders = [];
@@ -6502,7 +6503,7 @@ window.CrmSupabaseStore = (() => {
     if (!rows.length) return '<p class="hint">Ничего не нашлось. Впишите товар руками кнопкой ниже.</p>';
     const total = String(q || '').trim() ? `Нашлось ${rows.length} из ${catalog.items.length}` : count;
     return `<div class="cat-head">${esc(total)}</div>
-<div class="cat-list" role="listbox">${rows.map((it) => `<button type="button" class="cat-row" data-act="cat-add" data-pid="${it.id}" role="option">
+<div class="cat-list" role="listbox">${rows.map((it) => `<button type="button" class="cat-row" data-act="cat-add" data-pid="${esc(it.id)}" role="option">
   <span class="cat-name">${esc(it.name)}</span>
   <span class="cat-price">${it.price === null ? '' : (it.from ? 'от ' : '') + esc(fmtMoney(it.price))}</span>
 </button>`).join('')}</div>`;
